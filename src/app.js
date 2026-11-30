@@ -98,6 +98,12 @@
   }
 
   /* ───────── Catalogue ───────── */
+  // Lien vers l'installateur Windows : affiché sur le site en ligne seulement (ni version installée, ni page Claude).
+  const LIEN_WINDOWS = STANDALONE && /^https?:$/.test(location.protocol)
+    ? '<p class="dl"><a class="btn" href="https://github.com/joelhoarau1/gammes-ecritures/releases/download/installateur/Gammes-ecriture-Installation.exe">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>' +
+      'Télécharger la version Windows</a><span>Windows 10 et 11 · fonctionne sans connexion</span></p>'
+    : '';
   // Bandeau par défaut : une page de cahier Seyès. Remplacé par src/bandeau.jpg si ce fichier existe (voir build.py).
   const BANDEAU_DESSIN = (function () {
     const vague = (x, y, n) => '<path class="b-encre" d="M' + x + ' ' + y + ' q7 -20 14 0' + ' t14 0'.repeat(n) + '"/>';
@@ -128,7 +134,7 @@
         : '<h1>' + esc(typo(FAM[store.f].t)) + '</h1><p>' + esc(typo(FAM[store.f].d)) + '. ' + list.length + ' activités, chacune en trois niveaux.</p>';
     const home = !q && store.f === 'toutes';
     main.innerHTML = (home
-      ? '<div class="hero"><div class="intro">' + head + '</div><figure class="hero-img">' +
+      ? '<div class="hero"><div class="intro">' + head + LIEN_WINDOWS + '</div><figure class="hero-img">' +
         (window.BANDEAU ? '<img src="' + window.BANDEAU + '" alt="Des élèves en train d’écrire en classe">' : BANDEAU_DESSIN) + '</figure></div>'
       : '<div class="intro">' + head + '</div>') +
       (groups.length ? groups.map(g =>
