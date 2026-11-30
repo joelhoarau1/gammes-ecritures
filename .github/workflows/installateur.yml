@@ -1,0 +1,60 @@
+name: Installateur Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installateur
+  cancel-in-progress: true
+
+jobs:
+  installateur:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Assembler l'application
+        run: python build.py
+      - name: Préparer Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup introuvable" }
+      - name: Compiler l'installateur
+        shell: pwsh
+        run: |
+          $version = "1.0.${{ github.run_number }}"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$version" windows\installateur.iss
+          if ($LASTEXITCODE -ne 0) { throw "La compilation a échoué" }
+          Get-Item sortie\Gammes-ecriture-Installation.exe | Select-Object Name, Length
+      - name: Essai d'installation silencieuse
+        shell: pwsh
+        run: |
+          $p = Start-Process sortie\Gammes-ecriture-Installation.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installation : code $($p.ExitCode)" }
+          $dossier = "$env:LOCALAPPDATA\Programs\GammesEcritureCycle3"
+          foreach ($f in "index.html","icone.ico","Lancer.cmd","unins000.exe") {
+            if (-not (Test-Path "$dossier\$f")) { throw "Fichier manquant après installation : $f" }
+          }
+          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Gammes d'écriture cycle 3.lnk"
+          if (-not (Test-Path -LiteralPath $menu)) { throw "Raccourci du menu Démarrer manquant" }
+          Write-Host "Installation vérifiée dans $dossier"
+      - name: Publier dans les versions du dépôt
+        shell: pwsh
+        run: |
+          gh release view installateur 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create installateur --title "Installateur Windows" --notes "Installateur de l'application Gammes d'écriture cycle 3 pour Windows 10 et 11. Il est reconstruit automatiquement à chaque mise à jour du dépôt."
+          }
+          gh release upload installateur sortie\Gammes-ecriture-Installation.exe --clobber

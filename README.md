@@ -67,6 +67,20 @@ Par défaut, la page d'accueil affiche un dessin de cahier. Pour le remplacer pa
 
 Pour revenir au dessin, supprimez ce fichier. Pour une photo d'élèves, vérifiez l'autorisation de droit à l'image ou la licence de la photo.
 
+## Version à installer sur Windows
+
+Un installateur pour Windows 10 et 11 est reconstruit automatiquement à chaque mise à jour du dépôt :
+
+https://github.com/joelhoarau1/gammes-ecritures/releases/download/installateur/Gammes-ecriture-Installation.exe
+
+- L'installation se fait pour l'utilisateur en cours, sans droits d'administrateur.
+- Elle crée un raccourci dans le menu Démarrer et, si on le souhaite, sur le Bureau.
+- L'application s'ouvre dans une fenêtre Microsoft Edge dédiée et fonctionne sans connexion.
+- L'installateur n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur ». Cliquez sur *Informations complémentaires*, puis *Exécuter quand même*.
+- Pour mettre à jour, téléchargez et relancez l'installateur. Pour désinstaller : *Paramètres → Applications*.
+
+Les fichiers de l'installateur sont dans le dossier `windows` ; l'automatisation est dans `.github/workflows/installateur.yml`.
+
 ## Fichiers du dépôt
 
 - `src/` : activités, programme (`app.js`), mise en forme (`style.css`), structure de la page (`body.html`).
